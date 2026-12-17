@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NRN — Direktur Brand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+/* Token diambil persis dari nrn-agenda supaya dua app ini tidak terlihat
+   seperti dua produk. Warna hanya dipakai untuk MAKNA: merah lewat tenggat,
+   hijau selesai, amber perlu perhatian. Panjang batang yang membedakan
+   besar-kecil, bukan warnanya - 4 warna brand pernah gagal uji buta warna. */
+:root{
+ --green:#0d3a3d;--green2:#124c50;--green4:#2f6b45;--green-bg:#dff0e4;
+ --gold:#0f5f63;--gold2:#7fd3d7;--gold-bg:#dcedec;
+ --cream:#f1f1ee;--cream2:#e3e3dd;--cream3:#d8d8d1;--white:#fff;
+ --red:#b23b2e;--red-bg:#fbe7e3;--amber:#8a6410;--amber-bg:#fbf1da;
+ --text:#15171a;--text2:#585d63;--text3:#8c9199;
+ --radius:8px;--shadow:0 1px 2px rgba(16,20,24,.05),0 6px 20px rgba(16,20,24,.06);
+}
+body{font-family:'Schibsted Grotesk',sans-serif;background:var(--cream);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.num{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+.header{background:var(--green);padding:18px 26px;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:-70px;right:-30px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(200,169,110,.18),transparent 70%)}
+.header-in{max-width:1100px;margin:0 auto;position:relative;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.eyebrow{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.2em;color:var(--gold2);text-transform:uppercase;margin-bottom:4px}
+.header h1{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;color:#fff;line-height:1.1}
+.spacer{flex:1}
+.who{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:7px 12px;color:#fff;font-size:13px;font-weight:600}
+.logout{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 11px;cursor:pointer;font-size:12px;font-family:inherit}
+.logout:hover{background:rgba(255,255,255,.12)}
+
+.wrap{max-width:1100px;margin:0 auto;padding:22px 18px 70px}
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px}
+h2{font-family:'Bricolage Grotesque',sans-serif;font-size:15px;margin-bottom:2px}
+.sub{font-size:12px;color:var(--text3);margin-bottom:14px}
+
+/* Deretan angka utama: yang dilihat direktur dalam 3 detik. */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
+.tile .lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.tile .val{font-family:'Bricolage Grotesque',sans-serif;font-size:26px;line-height:1.1}
+.tile .ket{font-size:12px;color:var(--text2);margin-top:3px}
+.tile.bahaya .val{color:var(--red)}
+.tile.bagus  .val{color:var(--green4)}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px}
+
+/* Batang bertumpuk. Celah 2px berwarna kertas memisahkan segmen, supaya dua
+   segmen bersebelahan tidak terbaca sebagai satu blok panjang. */
+.bar{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--cream2);margin:10px 0 8px}
+.bar span{display:block;height:100%;border-right:2px solid var(--white)}
+.bar span:last-child{border-right:none}
+.seg-done{background:var(--green4)}
+.seg-prog{background:var(--gold)}
+.seg-plan{background:var(--cream3)}
+.ket-baris{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text2)}
+.ket-baris i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px;font-style:normal}
+
+/* Corong & batang satu hue: panjang yang membedakan, bukan warna. */
+.fun{display:grid;gap:7px;margin-top:4px}
+.fun-row{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:10px;font-size:13px}
+.fun-bar{background:var(--cream2);border-radius:999px;height:9px;overflow:hidden}
+.fun-bar b{display:block;height:100%;background:var(--gold);border-radius:999px}
+.fun-row.mati .fun-bar b{background:var(--text3)}
+.fun-nil{font-size:12px;color:var(--text2);white-space:nowrap}
+
+.lst{list-style:none;margin-top:4px}
+.lst li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--cream2)}
+.lst li:first-child{border-top:none}
+.lst .judul{flex:1;min-width:0}
+.lst .kartu{font-size:12px;color:var(--text3);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lst .sub2{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pil{font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap;font-weight:600}
+.pil.lewat{background:var(--red-bg);color:var(--red)}
+.pil.dekat{background:var(--amber-bg);color:var(--amber)}
+.pil.aman{background:var(--gold-bg);color:var(--gold)}
+
+.angg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.angg div{background:var(--cream);border-radius:6px;padding:10px 12px}
+.angg .lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.angg .v{font-family:'Bricolage Grotesque',sans-serif;font-size:17px;margin-top:2px}
+.selisih{font-size:12px;color:var(--text2)}
+.selisih b{color:var(--text)}
+.selisih.lebih b{color:var(--red)}
+
+.kaki{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+.tbl-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;font-weight:700;text-decoration:none;font-size:14px}
+.tbl-btn.utama{background:var(--green);color:#fff}
+.tbl-btn.biasa{background:var(--white);color:var(--green);border:1px solid var(--cream3)}
+
+.kosong{font-size:13px;color:var(--text3);padding:10px 0}
+.galat{font-size:13px;color:var(--red);background:var(--red-bg);border-radius:6px;padding:10px 12px}
+.memuat{color:var(--text3);font-size:13px;padding:8px 0}
+/* Rangka kosong: blok abu yang berdenyut selagi datanya datang, supaya
+   halaman tidak terlihat macet. getSalesPipeline membuka spreadsheet brand
+   lain (2-5 detik), jadi blok itu memang datang belakangan. */
+.rangka{height:11px;border-radius:999px;background:var(--cream2);animation:denyut 1.1s ease-in-out infinite;margin:9px 0}
+.rangka.pendek{width:55%}
+@keyframes denyut{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* Gerbang: halaman ini tidak punya kotak password sendiri. Siapa pun yang
+   sampai sini tanpa sesi Brand dikirim balik ke hub, bukan ditawari jalan
+   masuk kedua - satu pintu lebih gampang dijaga. */
+#gerbang{max-width:460px;margin:60px auto;text-align:center}
+#gerbang h2{font-size:19px;margin-bottom:8px}
+#gerbang p{color:var(--text2);margin-bottom:18px}
+body.belum #isi{display:none}
+body:not(.belum) #gerbang{display:none}
+
+@media(max-width:620px){
+  .header{padding:14px 16px}
+  .header h1{font-size:19px}
+  .wrap{padding:16px 12px 60px}
+  /* Tiga kotak ini TETAP sebaris di HP. Ditumpuk jadi satu lajur, Est,
+     Proyeksi dan Aktual berubah jadi menara 500px yang isinya enam angka -
+     dan ketiganya memang hanya berarti kalau dibaca bersebelahan. */
+  .angg{gap:8px}
+  .angg div{padding:8px 9px}
+  .angg .lbl{font-size:10px;letter-spacing:.02em}
+  /* nowrap: "Rp 127,0 jt" terbelah jadi dua baris di lebar 375px, dan satu
+     kotak yang lebih tinggi membuat ketiganya ikut melar. */
+  .angg .v{font-size:13px;white-space:nowrap}
+  .fun-row{grid-template-columns:76px 1fr auto;font-size:12px}
+}
+/* HARUS blok terakhir: aturan sentuh menimpa yang di atasnya. Di layar
+   sentuh tidak ada hover, jadi sasaran klik yang dibesarkan di sini tidak
+   boleh dikalahkan lagi oleh media query lain. */
+@media(pointer:coarse){
+  .logout{min-height:40px;padding:0 14px}
+  .lst li{padding:11px 0}
+  .tbl-btn{min-height:48px}
+}
+</style>
+</head>
+<body class="belum">
+
+<div class="header">
+  <div class="header-in">
+    <div>
+      <div class="eyebrow">Direktur Brand</div>
+      <h1 id="hJudul">NRN Management</h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="who" id="who" hidden><span id="whoNama"></span></div>
+    <button class="logout" id="btnKeluar" hidden>Keluar</button>
+  </div>
+</div>
+
+<div id="gerbang" class="card">
+  <h2>Perlu masuk dulu</h2>
+  <p id="gpesan">Halaman ini dibuka dari NRN Management Hub. Masuk di sana, nanti kamu diarahkan ke sini sendiri.</p>
+  <a class="tbl-btn utama" href="https://nrnholding.github.io/nrn-hub/">Ke Hub</a>
+</div>
+
+<div class="wrap" id="isi">
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="grid2">
+    <div class="card" id="cAgenda">
+      <h2>Agenda</h2>
+      <div class="sub" id="sAgenda">Memuat…</div>
+      <div class="rangka"></div><div class="rangka pendek"></div>
+    </div>
+    <div class="card" id="cAnggaran">
+      <h2>Anggaran</h2>
+      <div class="sub" id="sAnggaran">Memuat…</div>
+      <div class="rangka"></div><div class="rangka pendek"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card" id="cInquiry">
+      <h2>Inquiry</h2>
+      <div class="sub">Memuat…</div>
+      <div class="rangka"></div><div class="rangka pendek"></div>
+    </div>
+    <div class="card" id="cPipeline">
+      <h2>Sales Pipeline</h2>
+      <div class="sub">Memuat…</div>
+      <div class="rangka"></div><div class="rangka pendek"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Buka selengkapnya</h2>
+    <div class="sub">Ringkasan di atas hanya potret. Untuk mengubah, masuk ke app-nya.</div>
+    <div class="kaki">
+      <a class="tbl-btn utama" href="https://nrnholding.github.io/nrn-agenda/">Agenda brand</a>
+      <a class="tbl-btn biasa" href="https://nrnholding.github.io/nrn-sales/" id="lnkSales">Sales Pipeline</a>
+      <a class="tbl-btn biasa" href="https://nrnholding.github.io/nrn-hub/?katalog=1">Katalog app</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+'use strict';
+var AS = 'https://script.google.com/macros/s/AKfycbyxK1M5xtaXSUO2_J5wbVPsc5QYsEIuIxrFCpFttce-KvSuTV7rkb9NSRxye5cIS2QX/exec';
+var HUB = 'https://nrnholding.github.io/nrn-hub/';
+var $ = function(id){ return document.getElementById(id); };
+
+function sesi(){
+  try{
+    var s = JSON.parse(localStorage.getItem('nrnSesi') || 'null');
+    if(!s || !s.t || !s.x || Number(s.x) < Date.now()) return null;
+    return s;
+  }catch(_){ return null; }
+}
+
+var s = sesi();
+if(!s){ /* biarkan gerbang */ }
+else if(s.peran !== 'Brand'){
+  // Sesi BOD/Finance sengaja TIDAK diterima di sini. Bukan sekadar sopan
+  // santun tampilan: server juga menolaknya di verifyInquiryPassword_,
+  // jadi halaman ini akan kosong kalaupun dipaksa masuk.
+  $('gpesan').textContent = 'Halaman ini untuk direktur brand. Akunmu berperan ' + s.peran + ', jadi tujuannya bukan di sini.';
+}else{
+  mulai(s);
+}
+
+function mulai(s){
+  // Satu orang = satu brand (keputusan 17 Des 2026). Kalau kolomnya diisi
+  // beberapa brand dipisah koma, yang pertama yang dipakai - sama seperti
+  // app Agenda, supaya dua app tidak menunjukkan brand yang berbeda.
+  var brand = String(s.brand || '').split(',')[0].trim();
+  if(!brand){
+    $('gpesan').textContent = 'Baris aksesmu belum diisi kolom Brand. Hubungi pengelola.';
+    return;
+  }
+  document.body.className = '';
+  $('hJudul').textContent = brand;
+  $('whoNama').textContent = [s.nama, s.jabatan].filter(Boolean).join(' · ') || 'Masuk';
+  $('who').hidden = false;
+  $('btnKeluar').hidden = false;
+  $('btnKeluar').addEventListener('click', function(){
+    try{ localStorage.removeItem('nrnSesi'); }catch(_){}
+    location.href = HUB;
+  });
+
+  var T = { agenda:null, anggaran:null, inquiry:null, pipeline:null };
+
+  function ambil(action, extra){
+    return fetch(AS + '?action=' + action +
+                 '&brand=' + encodeURIComponent(brand) +
+                 '&password=' + encodeURIComponent(s.t) + (extra || ''))
+      .then(function(r){ return r.json(); });
+  }
+
+  // Empat panggilan berjalan BERSAMAAN, masing-masing menggambar kartunya
+  // sendiri begitu datang. Dirantai berurutan, halaman ini akan terasa
+  // selambat panggilan paling lambat dikali empat.
+  ambil('getBrandAgenda').then(gbrAgenda).catch(function(){ gagal('cAgenda'); });
+  ambil('getBrandBudget').then(gbrAnggaran).catch(function(){ gagal('cAnggaran'); });
+  ambil('getInquiries').then(gbrInquiry).catch(function(){ gagal('cInquiry'); });
+  ambil('getSalesPipeline').then(gbrPipeline).catch(function(){ gagal('cPipeline'); });
+
+  // ── alat bantu ────────────────────────────────────────────────
+  function n(v){ return Number(v) || 0; }
+  // Tanda minus ditaruh SEBELUM "Rp", bukan sesudahnya. Dua selisih
+  // anggaran sering negatif, dan "Rp -13,8 jt" terbaca seperti salah ketik.
+  function rp(v){
+    var x = n(v), a = Math.abs(x), t = x < 0 ? '-Rp ' : 'Rp ';
+    if(a >= 1e9) return t + (a/1e9).toFixed(1).replace('.', ',') + ' M';
+    if(a >= 1e6) return t + (a/1e6).toFixed(1).replace('.', ',') + ' jt';
+    if(a >= 1e3) return t + Math.round(a/1e3) + ' rb';
+    return t + a;
+  }
+  function esc(t){
+    return String(t == null ? '' : t)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+  function gagal(id){
+    $(id).innerHTML = '<h2>' + $(id).querySelector('h2').textContent + '</h2>' +
+      '<div class="galat">Tidak bisa mengambil datanya. Coba muat ulang halaman.</div>';
+  }
+  function pesanKartu(id, judul, teks, kelas){
+    $(id).innerHTML = '<h2>' + esc(judul) + '</h2>' +
+      '<div class="' + (kelas || 'kosong') + '">' + esc(teks) + '</div>';
+  }
+
+  // Tile digambar ulang tiap kali salah satu panggilan datang, karena
+  // angkanya berasal dari sumber yang berbeda-beda dan tidak datang bersama.
+  function tiles(){
+    var t = [];
+    if(T.agenda){
+      t.push({ lbl:'Bulan ini', val:T.agenda.summary.bulanIni, ket:'pekerjaan' });
+      t.push({ lbl:'Lewat tenggat', val:T.agenda.lewat, ket:'subtask belum selesai',
+               kelas: T.agenda.lewat > 0 ? 'bahaya' : 'bagus' });
+    }
+    if(T.inquiry){
+      t.push({ lbl:'Deal', val:T.inquiry.summary.deal, ket:rp(T.inquiry.summary.nominalDeal) });
+      t.push({ lbl:'Conv rate', val:T.inquiry.summary.convRate + '%',
+               ket:'dari ' + T.inquiry.summary.total + ' inquiry' });
+    }
+    if(T.anggaran && T.anggaran.bln){
+      t.push({ lbl:'Aktual bulan ini', val:rp(T.anggaran.bln.act), ket:'est ' + rp(T.anggaran.bln.est) });
+    }
+    if(T.pipeline && T.pipeline.biz){
+      t.push({ lbl:'Pipeline berjalan', val:rp(T.pipeline.biz.nilaiBerjalan),
+               ket:T.pipeline.biz.berjalan + ' order' });
+      if(T.pipeline.biz.macet > 0){
+        t.push({ lbl:'Macet', val:T.pipeline.biz.macet, ket:'lewat batas tahap', kelas:'bahaya' });
+      }
+    }
+    $('tiles').innerHTML = t.map(function(x){
+      return '<div class="tile ' + (x.kelas || '') + '">' +
+        '<div class="lbl">' + esc(x.lbl) + '</div>' +
+        '<div class="val num">' + esc(x.val) + '</div>' +
+        '<div class="ket">' + esc(x.ket) + '</div></div>';
+    }).join('');
+  }
+
+  // ── Agenda ────────────────────────────────────────────────────
+  function gbrAgenda(j){
+    if(!j || !j.success){ pesanKartu('cAgenda','Agenda', (j && j.error) || 'Ditolak server.', 'galat'); return; }
+    var d = j.detail || [], sm = j.summary || {};
+    var belum = d.filter(function(x){ return String(x.status) !== 'Done'; });
+    var lewat = belum.filter(function(x){ return x.sisaHari != null && Number(x.sisaHari) < 0; });
+    // Tenggat terdekat: yang sudah lewat didahulukan, lalu yang paling dekat.
+    // detail sudah urut deadlineISO dari server, jadi tinggal disaring.
+    var segera = belum.filter(function(x){ return x.deadlineISO; }).slice(0, 8);
+    T.agenda = { summary: sm, lewat: lewat.length };
+    tiles();
+
+    var tot = n(sm.total) || 1;
+    var pct = function(v){ return (n(v) / tot * 100).toFixed(1) + '%'; };
+    // "pekerjaan" = kartu (dari _Accomplishment_Data), "subtask" = baris
+    // checklist. Dua sheet yang berbeda, jadi jangan dijumlahkan. Dan
+    // summary.total TIDAK disaring per tahun di server - jangan diberi
+    // label "tahun ini", nanti angkanya tidak cocok dengan app Agenda.
+    var h = '<h2>Agenda</h2><div class="sub">' + esc(sm.total || 0) + ' pekerjaan · ' +
+            esc(j.bulanIni || '') + ': ' + esc(sm.bulanIni || 0) + '</div>';
+    h += '<div class="bar">' +
+         '<span class="seg-done" style="width:' + pct(sm.done) + '"></span>' +
+         '<span class="seg-prog" style="width:' + pct(sm.onProgress) + '"></span>' +
+         '<span class="seg-plan" style="width:' + pct(sm.planned) + '"></span></div>';
+    h += '<div class="ket-baris">' +
+         '<span><i style="background:var(--green4)"></i>Selesai ' + n(sm.done) + '</span>' +
+         '<span><i style="background:var(--gold)"></i>Jalan ' + n(sm.onProgress) + '</span>' +
+         '<span><i style="background:var(--cream3)"></i>Rencana ' + n(sm.planned) + '</span></div>';
+
+    if(lewat.length){
+      h += '<div class="sub" style="margin:14px 0 2px;color:var(--red);font-weight:600">' +
+           lewat.length + ' subtask lewat tenggat</div>';
+    }else{
+      h += '<div class="sub" style="margin:14px 0 2px">Tenggat terdekat</div>';
+    }
+    if(!segera.length){
+      h += '<div class="kosong">Tidak ada subtask terbuka bertanggal.</div>';
+    }else{
+      h += '<ul class="lst">' + segera.map(function(x){
+        var sh = x.sisaHari, kelas = 'aman', teks = '—';
+        if(sh != null){
+          sh = Number(sh);
+          teks  = sh < 0 ? Math.abs(sh) + ' hr lewat' : (sh === 0 ? 'hari ini' : sh + ' hr lagi');
+          kelas = sh < 0 ? 'lewat' : (sh <= 3 ? 'dekat' : 'aman');
+        }
+        return '<li><span class="judul"><span class="sub2">' + esc(x.subtask || '(tanpa nama)') +
+               '</span><span class="kartu">' + esc(x.card) +
+               (x.pic ? ' · ' + esc(x.pic) : '') + '</span></span>' +
+               '<span class="pil ' + kelas + '">' + esc(teks) + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    $('cAgenda').innerHTML = h;
+  }
+
+  // ── Anggaran ──────────────────────────────────────────────────
+  function gbrAnggaran(j){
+    if(!j || !j.success){ pesanKartu('cAnggaran','Anggaran', (j && j.error) || 'Ditolak server.', 'galat'); return; }
+    var rows = j.rows || [];
+    var BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli',
+               'Agustus','September','Oktober','November','Desember'];
+    var namaBln = BLN[new Date().getMonth()];
+    var bln = rows.filter(function(r){ return r.month === namaBln; })[0] || null;
+    var thn = rows.reduce(function(a, r){
+      a.est += n(r.est); a.proj += n(r.proj); a.act += n(r.act); return a;
+    }, { est:0, proj:0, act:0 });
+    T.anggaran = { bln: bln, thn: thn };
+    tiles();
+
+    var h = '<h2>Anggaran</h2><div class="sub">' + esc(namaBln) + ' ' + esc(j.year || '') + '</div>';
+    if(!bln){
+      h += '<div class="kosong">Belum ada baris anggaran untuk bulan ini.</div>';
+    }else{
+      h += kotakAnggaran(bln);
+      // Dua selisih, bukan satu: Proyeksi-Est menunjukkan rencana sudah
+      // melenceng dari pagu, Aktual-Proyeksi menunjukkan belanjanya yang
+      // melenceng dari rencana. Digabung jadi satu angka, keduanya hilang.
+      h += '<div class="selisih' + (n(bln.proj) > n(bln.est) ? ' lebih' : '') + '">' +
+           'Proyeksi − Est: <b>' + rp(n(bln.proj) - n(bln.est)) + '</b></div>';
+      h += '<div class="selisih' + (n(bln.act) > n(bln.proj) ? ' lebih' : '') + '">' +
+           'Aktual − Proyeksi: <b>' + rp(n(bln.act) - n(bln.proj)) + '</b></div>';
+    }
+    h += '<div class="sub" style="margin:16px 0 2px">Sepanjang ' + esc(j.year || 'tahun ini') + '</div>';
+    h += kotakAnggaran(thn);
+    $('cAnggaran').innerHTML = h;
+  }
+  function kotakAnggaran(o){
+    return '<div class="angg">' +
+      '<div><div class="lbl">Est</div><div class="v num">' + rp(o.est) + '</div></div>' +
+      '<div><div class="lbl">Proyeksi</div><div class="v num">' + rp(o.proj) + '</div></div>' +
+      '<div><div class="lbl">Aktual</div><div class="v num">' + rp(o.act) + '</div></div></div>';
+  }
+
+  // ── Inquiry ───────────────────────────────────────────────────
+  function gbrInquiry(j){
+    if(!j || !j.success){ pesanKartu('cInquiry','Inquiry', (j && j.error) || 'Ditolak server.', 'galat'); return; }
+    var sm = j.summary || {};
+    T.inquiry = { summary: sm };
+    tiles();
+    var baris = [
+      { nama:'Quotation', v:n(sm.quotation), nil:n(sm.nominalQuote) },
+      { nama:'Sampling',  v:n(sm.sampling),  nil:n(sm.nominalSampling) },
+      { nama:'Deal',      v:n(sm.deal),      nil:n(sm.nominalDeal) },
+      { nama:'Cancel',    v:n(sm.cancel),    nil:0, mati:true }
+    ];
+    var maks = Math.max.apply(null, baris.map(function(b){ return b.v; }).concat([1]));
+    var h = '<h2>Inquiry</h2><div class="sub">' + n(sm.total) + ' inquiry · conv rate ' +
+            n(sm.convRate) + '%</div><div class="fun">';
+    h += baris.map(function(b){
+      return '<div class="fun-row' + (b.mati ? ' mati' : '') + '">' +
+        '<span>' + esc(b.nama) + '</span>' +
+        '<span class="fun-bar"><b style="width:' + (b.v / maks * 100).toFixed(1) + '%"></b></span>' +
+        '<span class="fun-nil num">' + b.v + (b.nil ? ' · ' + rp(b.nil) : '') + '</span></div>';
+    }).join('') + '</div>';
+    $('cInquiry').innerHTML = h;
+  }
+
+  // ── Sales Pipeline ────────────────────────────────────────────
+  function gbrPipeline(j){
+    // Brand yang memang tidak memakai Sales Pipeline (Revolt, Rove AU,
+    // Winddam) balik dengan bisnis kosong - itu BUKAN galat, jadi jangan
+    // ditampilkan merah seolah ada yang rusak.
+    if(!j || !j.success){
+      pesanKartu('cPipeline','Sales Pipeline',
+        (j && j.error) || 'Tidak bisa menghubungi Sales Pipeline.', 'galat');
+      return;
+    }
+    var biz = (j.bisnis || [])[0];
+    if(!biz){
+      pesanKartu('cPipeline','Sales Pipeline',
+        'Brand ini belum memakai Sales Pipeline. Angka penjualannya ada di kartu Inquiry.');
+      return;
+    }
+    if(biz.ok === false){
+      pesanKartu('cPipeline','Sales Pipeline', biz.error || 'Spreadsheet-nya tidak bisa dibuka.', 'galat');
+      return;
+    }
+    T.pipeline = { biz: biz };
+    tiles();
+    // biz.url menunjuk SPREADSHEET mentahnya, bukan app-nya - jangan dipakai
+    // untuk tombol. Dan jangan pakai j.appUrl: itu masih alamat workers.dev
+    // yang lama. Yang hidup adalah nrn-sales di Pages, sama dengan yang
+    // dipakai hub. ?biz= membuka langsung di bisnis ini.
+    if(biz.key){
+      $('lnkSales').href = 'https://nrnholding.github.io/nrn-sales/?biz=' +
+                           encodeURIComponent(biz.key);
+    }
+
+    var b = biz.bulan || {};
+    var h = '<h2>Sales Pipeline</h2><div class="sub">' + esc(biz.name || '') + ' · ' +
+            n(biz.berjalan) + ' order berjalan' +
+            (n(biz.hubungiHariIni) ? ' · ' + n(biz.hubungiHariIni) + ' klien perlu dihubungi' : '') +
+            '</div>';
+    h += '<div class="angg">' +
+      '<div><div class="lbl">Masuk</div><div class="v num">' + n(b.masuk) + '</div></div>' +
+      '<div><div class="lbl">Deal</div><div class="v num">' + n(b.deal) + '</div></div>' +
+      '<div><div class="lbl">Nilai deal</div><div class="v num">' + rp(b.nilaiDeal) + '</div></div></div>';
+
+    var tahap = (biz.perTahap || []).filter(function(t){ return n(t.jumlah) > 0; });
+    if(tahap.length){
+      var maks = Math.max.apply(null, tahap.map(function(t){ return n(t.jumlah); }).concat([1]));
+      h += '<div class="sub" style="margin:14px 0 2px">Per tahap</div><div class="fun">';
+      h += tahap.map(function(t){
+        return '<div class="fun-row"><span>' + esc(t.tahap) + '</span>' +
+          '<span class="fun-bar"><b style="width:' + (n(t.jumlah) / maks * 100).toFixed(1) + '%"></b></span>' +
+          '<span class="fun-nil num">' + n(t.jumlah) +
+          (n(t.macet) ? ' · ' + n(t.macet) + ' macet' : '') + '</span></div>';
+      }).join('') + '</div>';
+    }
+    $('cPipeline').innerHTML = h;
+  }
+}
+})();
+</script>
+</body>
+</html>
