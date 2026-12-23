@@ -129,6 +129,9 @@ body:not(.belum) #gerbang{display:none}
 /* HARUS blok terakhir: aturan sentuh menimpa yang di atasnya. Di layar
    sentuh tidak ada hover, jadi sasaran klik yang dibesarkan di sini tidak
    boleh dikalahkan lagi oleh media query lain. */
+  /* Tautan Akun di header. Anchor memakai kelas tombol, jadi perlu
+     dinetralkan supaya tidak bergaris bawah dan tingginya sama. */
+  a.logout{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 @media(pointer:coarse){
   .logout{min-height:40px;padding:0 14px}
   .lst li{padding:11px 0}
@@ -146,6 +149,7 @@ body:not(.belum) #gerbang{display:none}
     </div>
     <div class="spacer"></div>
     <div class="who" id="who" hidden><span id="whoNama"></span></div>
+    <a class="logout" id="lnkAkun" href="../nrn-hub/akun.html" hidden>Akun</a>
     <button class="logout" id="btnKeluar" hidden>Keluar</button>
   </div>
 </div>
@@ -238,6 +242,7 @@ function mulai(s){
   $('whoNama').textContent = [s.nama, s.jabatan].filter(Boolean).join(' · ') || 'Masuk';
   $('who').hidden = false;
   $('btnKeluar').hidden = false;
+  $('lnkAkun').hidden = false;
   $('btnKeluar').addEventListener('click', function(){
     try{ localStorage.removeItem('nrnSesi'); }catch(_){}
     location.href = HUB;
